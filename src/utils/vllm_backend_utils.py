@@ -92,6 +92,12 @@ class TritonSamplingParams(SamplingParams):
             for key, value in params_dict.items():
                 if key == "structured_outputs":
                     params_dict[key] = StructuredOutputsParams(**json.loads(value))
+                elif key == "logit_bias" and value is not None:
+                    # JSON object keys are always strings, but vLLM expects
+                    # token ids (int) as keys.
+                    params_dict[key] = {
+                        int(token): float(bias) for token, bias in value.items()
+                    }
                 elif key in vllm_params_dict:
                     vllm_type = vllm_params_dict[key]
                     if vllm_type in type_mapping:

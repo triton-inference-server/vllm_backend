@@ -109,6 +109,13 @@ if [ $? -ne 0 ]; then
     RET=1
 fi
 
+python3 ./sampling_params_test.py -v > ./vllm_backend_sampling_params_test.log 2>&1
+if [ $? -ne 0 ]; then
+    cat ./vllm_backend_sampling_params_test.log
+    echo -e "\n***\n*** Sampling params test FAILED.\n***"
+    RET=1
+fi
+
 if grep -q "Passing raw prompts to InputProcessor is deprecated" "$SERVER_LOG"; then
     echo -e "\n***\n*** Raw prompt deprecation warning found.\n***"
     RET=1
